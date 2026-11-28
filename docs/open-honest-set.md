@@ -2,7 +2,7 @@
 
 Status: design, October 2026. Nothing here is built yet.
 
-A verdict of "altered" means an endpoint's answers fall outside everything honest setups of the same model produced. Today authenticated.si runs every honest setup itself. For Gemma-4-26B that's 23 runs on two engines (vLLM, SGLang) and two GPUs (A100, H100). Every setup a provider uses that isn't in that set is a way to wrongly flag an honest business.
+A verdict of "altered" means an endpoint's answers fall outside everything honest setups of the same model produced. Today the checker runs every honest setup itself. For Gemma-4-26B that's 23 runs on two engines (vLLM, SGLang) and two GPUs (A100, H100). Every setup a provider uses that isn't in that set is a way to wrongly flag an honest business.
 
 This design lets anyone contribute an honest setup, and makes sure a dishonest provider can't use that to widen the threshold until its own copy passes.
 

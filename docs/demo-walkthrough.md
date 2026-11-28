@@ -4,14 +4,14 @@ Every step below was run from a fresh clone on 5 October 2026. You need Rust 1.8
 
 ## What you are checking
 
-authenticated.si tests whether an AI provider serves the open model it claims. It runs the real model on its own GPU to build a reference, then compares providers against it, using test questions it keeps secret. W-TVC lets anyone check that this process was fair without seeing the questions:
+The checker tests whether an AI provider serves the open model it claims. It runs the real model on its own GPU to build a reference, then compares providers against it, using test questions it keeps secret. W-TVC lets anyone check that this process was fair without seeing the questions:
 - which exact model files the reference used;
 - that the thresholds were fixed before a provider was tested;
 - that the questions weren't picked by hand;
 - that every verdict follows from the published numbers;
 - that none of it changed afterwards (Bitcoin timestamps).
 
-The publisher key below is a demo key, not authenticated.si's production key.
+The publisher key below is a demo key, not the production key.
 
 ```bash
 P=8f738e4f8e4b3ce2b820dcc9cea88635f0992a56f23eccbc4b5a8d968db421cd

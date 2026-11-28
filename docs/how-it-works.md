@@ -1,13 +1,13 @@
 # How W-TVC works, end to end
 
-W-TVC is the open protocol behind authenticated.si's provider checks. authenticated.si keeps its test prompts secret so providers can't game them. W-TVC publishes sealed fingerprints of those tests, the thresholds and every verdict, so anyone can check them later without seeing a single prompt.
+W-TVC is the open protocol behind the checker's provider checks. The checker keeps its test prompts secret so providers can't game them. W-TVC publishes sealed fingerprints of those tests, the thresholds and every verdict, so anyone can check them later without seeing a single prompt.
 
 ## 1. Where it's used
 
 ```mermaid
 flowchart LR
   HF["Open weights<br/>on Hugging Face"]
-  subgraph PRIV["authenticated.si (private)"]
+  subgraph PRIV["Checker (private)"]
     REF["Reference run on our GPU<br/>secret test prompts"]
     HON["Honest variants<br/>same weights, other settings"]
     CAL["Calibration<br/>a threshold per test"]
@@ -21,7 +21,7 @@ flowchart LR
     LED[("Signed, hash-chained records<br/>fingerprints and numbers only")]
   end
   BTC[("Bitcoin<br/>via OpenTimestamps")]
-  CUST["Customer<br/>paid health board"]
+  CUST["Buyer<br/>verdict reader"]
 
   HF --> REF
   PROV -- "answers to drawn prompts" --> AUD
@@ -39,11 +39,11 @@ flowchart LR
 ```mermaid
 sequenceDiagram
   autonumber
-  participant S as authenticated.si
+  participant S as Checker
   participant L as W-TVC ledger
   participant B as Bitcoin
   participant P as Provider
-  participant C as Customer
+  participant C as Buyer
   S->>L: publish reference, honest set, calibration
   L->>B: anchor the ledger head (OpenTimestamps)
   Note over L,B: the thresholds now provably exist
@@ -92,7 +92,7 @@ flowchart BT
 
 ## 4. What is public and what stays private
 
-| Public, in the ledger | Private, at authenticated.si |
+| Public, in the ledger | Private, at the checker |
 |---|---|
 | Which weight files the reference used, with their hashes | The test prompts |
 | How the model was run (engine, kernels, GPU, seed) | The reference model's answers |
@@ -126,4 +126,4 @@ Honest variants are flagged about 8% of the time. A 4-bit copy, a smaller siblin
 - `tvc`, built from this repository.
 - Optionally, network access to Hugging Face (`check-hf`) and the OpenTimestamps calendars (`verify-anchor`).
 
-No GPU, no account and no access to authenticated.si.
+No GPU, no account and no access to the checker.

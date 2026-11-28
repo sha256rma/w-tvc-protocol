@@ -12,7 +12,7 @@ The lines under "Say" are talking points. Say them your own way.
 
 ## 0:00 The problem (30 s)
 
-Show `https://authenticated.si`, or the README's "The problem" section.
+Show the README's "The question" section.
 
 Say: providers sell open models by name, and some serve a cheaper model or a 4-bit
 copy under that name. SPOT catches that by comparing the endpoint with reference

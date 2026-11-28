@@ -94,5 +94,5 @@ desktop.ini
 *~
 .claude/
 
-# authenticated.si private reference tests are cloned here (github.com/sha256rma/authenticated-reference-tests)
+# private reference tests are cloned here (not part of this repository)
 reference/gpu/

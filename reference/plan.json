@@ -379,7 +379,7 @@
    ],
    [
     "tokens_billed",
-    "What the check cost the customer, from the endpoint's usage field."
+    "What the check cost the buyer, from the endpoint's usage field."
    ],
    [
     "latency_p50_ms, latency_p95_ms",

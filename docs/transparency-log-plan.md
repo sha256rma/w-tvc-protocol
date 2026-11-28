@@ -4,11 +4,11 @@ Status: proposal, 3 October 2026. Nothing here is built yet.
 
 ## Why change anything
 
-W-TVC exists so that a provider flagged by authenticated.si, or a customer reading a verdict, can check three things without trusting authenticated.si:
+W-TVC exists so that a provider flagged by the checker, or a buyer reading a verdict, can check three things without trusting the checker:
 
 1. **Timing.** The reference, the honest set, the thresholds and the sealed questions existed before the audit.
-2. **One history.** There is one version of each. authenticated.si didn't keep several calibrations and pick the one that suited a verdict afterwards.
-3. **Cheap verification.** A customer can check a single verdict quickly, without downloading everything.
+2. **One history.** There is one version of each. The checker didn't keep several calibrations and pick the one that suited a verdict afterwards.
+3. **Cheap verification.** A buyer can check a single verdict quickly, without downloading everything.
 
 Today W-TVC keeps a signed, hash-chained ledger (`registry.jsonl`) and timestamps its head with OpenTimestamps in Bitcoin. That covers point 1, but not points 2 and 3:
 
@@ -29,7 +29,7 @@ The document kinds (`weights-manifest`, `reference-setup`, `battery`, `reference
 Each record (a signed document claim, as today) becomes a leaf of a Merkle tree, in append order, using RFC 6962 hashing (the one Certificate Transparency uses: leaf hash `SHA-256(0x00 || leaf)`, node hash `SHA-256(0x01 || left || right)`).
 
 That gives two proofs, each logarithmic in the log size:
-- **Inclusion proof:** this record is leaf `i` of the tree of size `n` with root `r`. A customer checks one audit with about 20 hashes, not the whole log.
+- **Inclusion proof:** this record is leaf `i` of the tree of size `n` with root `r`. A buyer checks one audit with about 20 hashes, not the whole log.
 - **Consistency proof:** the tree of size `n2` extends the tree of size `n1`, and nothing was removed or changed. Anyone holding an old root can check the log only grew.
 
 The log is published as static files in the tiled layout of the C2SP `tlog-tiles` specification (the format Go's checksum database and Sigstore's newer logs use), so it can be served from any static host or CDN, and mirrored by anyone.
@@ -38,9 +38,9 @@ Migration: the existing 92 records become the first 92 leaves, in the same order
 
 ### 3. Signed checkpoints with independent witnesses
 
-**Checkpoints.** After each batch of appends (every few minutes at most), authenticated.si signs a checkpoint in the C2SP `tlog-checkpoint` format: origin name, tree size, root hash, signature. It's a few lines of text.
+**Checkpoints.** After each batch of appends (every few minutes at most), the checker signs a checkpoint in the C2SP `tlog-checkpoint` format: origin name, tree size, root hash, signature. It's a few lines of text.
 
-**Witnesses.** A witness is an independent party that keeps the last checkpoint it saw, and cosigns a new one only after verifying a consistency proof from the old one. If authenticated.si showed two different histories, no honest witness would cosign both. That prevents the split-view attack Bitcoin timestamps can't.
+**Witnesses.** A witness is an independent party that keeps the last checkpoint it saw, and cosigns a new one only after verifying a consistency proof from the old one. If the checker showed two different histories, no honest witness would cosign both. That prevents the split-view attack Bitcoin timestamps can't.
 
 - Use existing public witness networks (the transparency-dev / Sigsum witnesses accept new logs) rather than running our own.
 - Policy: a checkpoint counts when at least 2 of 3 named witnesses have cosigned it. `verify-audit` enforces that and rejects a checkpoint without enough cosignatures.
@@ -50,7 +50,7 @@ Fallback if witness onboarding is slow: submit each checkpoint to Sigstore's pub
 
 ### 4. A receipt with every verdict
 
-The authenticated.si API returns, with each verdict:
+The checker's API returns, with each verdict:
 - the audit document's digest;
 - the checkpoint (tree size, root, signature, witness cosignatures);
 - the inclusion proof for the audit and for each calibration it cites.
@@ -61,7 +61,7 @@ The authenticated.si API returns, with each verdict:
 - the calibrations were in a checkpoint witnessed before the audit window started;
 - the existing threshold, draw and verdict checks.
 
-Receipts also make customers into monitors. Any two receipts can be checked against each other with a consistency proof, and a split view would show up.
+Receipts also make buyers into monitors. Any two receipts can be checked against each other with a consistency proof, and a split view would show up.
 
 ### 5. Keep Bitcoin, as a daily extra
 
@@ -81,7 +81,7 @@ A log proves the publisher didn't change what it published. It doesn't prove the
 2. Tiled static layout and checkpoint signing in `tvc-cli` (`tvc log append`, `tvc log checkpoint`), plus migration of the existing ledger.
 3. `verify-audit --receipt` and `verify-reference --receipt` with inclusion and consistency checks.
 4. Witness integration: cosignature format (C2SP `tlog-cosignature`), the 2-of-3 policy, submitting checkpoints to the public witness network. Rekor fallback.
-5. Receipts in the authenticated.si API, and a short page explaining how a customer checks one.
+5. Receipts in the checker's API, and a short page explaining how a buyer checks one.
 6. Daily OpenTimestamps anchor of one checkpoint, and retire the per-append anchoring.
 
 Each step is useful on its own: steps 1-3 already fix scaling and give cheap verification; step 4 fixes split views.
@@ -101,7 +101,7 @@ The owner prefers Bitcoin as the anchor, for the same reason people choose open 
 
 **Chained anchors (single-use seals).**
 - Each checkpoint is committed in a Bitcoin transaction (an `OP_RETURN` with the checkpoint's root hash and tree size) that spends one output of the previous anchor transaction.
-- The first anchor's output is published in the W-TVC repository and on authenticated.si.
+- The first anchor's output is published in the W-TVC repository.
 - An output can be spent only once, so the anchors form one line. Publishing two different histories would mean spending the same output twice, which Bitcoin rejects.
 - A verifier walks the chain from the published first output. Each transaction must spend the previous anchor's output, and each committed checkpoint must extend the one before (consistency proof).
 - This is the single-use seal idea (Peter Todd), and the approach Mainstay used to give logs a single history on Bitcoin.
@@ -112,7 +112,7 @@ The owner prefers Bitcoin as the anchor, for the same reason people choose open 
 
 ## Addendum: why references come from weights we run
 
-W-TVC is built for references that the publisher computes from weights it holds. A reference taken from a provider's API, including the lab's own, gets much weaker guarantees. That's why authenticated.si builds every reference on its own GPUs.
+W-TVC is built for references that the publisher computes from weights it holds. A reference taken from a provider's API, including the lab's own, gets much weaker guarantees. That's why the checker builds every reference on its own GPUs.
 
 | What a verifier can check | Reference from weights we ran | Reference from a provider's API |
 |---|---|---|
